@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Danh sách phần mềm</h1>
+  <a href="{% url 'create_project' %}" class="btn btn-success mb-3">Tạo mới dự án</a>
+
+  <table class="table table-bordered table-hover">
+    <thead class="thead-light">
+      <tr>
+        <th>Tên</th>
+        <th>Dung lượng</th>
+        <th>URL tải</th>
+        <th>Trạng thái URL</th>
+        <th>Hành động</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in projects %}
+      <tr>
+        <td>{{ p.name }}</td>
+        <td>{{ p.size_mb }} MB</td>
+        <td>
+          {% if p.url_status %}
+            <div class="input-group">
+              <input type="text" id="url{{ p.id }}" class="form-control" readonly
+                     value="{{ request.scheme }}://{{ request.get_host }}{{ p.get_download_url }}">
+              <div class="input-group-append">
+                <button onclick="copyURL({{ p.id }})" class="btn btn-outline-secondary">Copy</button>
+              </div>
+            </div>
+          {% else %}
+            🔒 Không hoạt động
+          {% endif %}
+        </td>
+        <td>
+          {% if p.url_status %}
+            <span class="text-success">ON</span>
+          {% else %}
+            <span class="text-danger">OFF</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'update_project' pk=p.id %}" class="btn btn-sm btn-primary">Sửa</a>
+          <a href="{% url 'delete_project' pk=p.id %}" class="btn btn-sm btn-danger">Xóa</a>
+          <a href="{% url 'toggle_url_status' pk=p.id %}" class="btn btn-sm btn-warning">
+            {% if p.url_status %}Tắt{% else %}Bật{% endif %}
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center">Chưa có dự án nào</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    function copyURL(id) {
+      var input = document.getElementById("url" + id);
+      input.select();
+      input.setSelectionRange(0, 99999); // Cho thiết bị di động
+      document.execCommand("copy");
+      alert("Đã copy URL: " + input.value);
+    }
+  </script>
+{% endblock %}
